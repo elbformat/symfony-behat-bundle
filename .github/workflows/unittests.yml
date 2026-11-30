@@ -6,7 +6,7 @@ on:
 
 jobs:
   unittests:
-    name: phpunit (sf-${{matrix.symfony_version}} php-${{matrix.php_version}} orm-${{matrix.orm_version}})
+    name: phpunit (sf-${{matrix.symfony_version}} php-${{matrix.php_version}} orm-${{matrix.orm_version}} assert-${{matrix.assert_version}})
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/${{ github.repository }}/php:${{matrix.php_version}}
@@ -16,6 +16,8 @@ jobs:
         php_version: [ '8.3','8.4','8.5' ]
         symfony_version: [ '5.4', '6.4', '7.4' ]
         orm_version: [ '2.0', '3.0' ]
+        # Ibexa 4.x pins webmozart/assert 1.x
+        assert_version: [ '1.12', '2.5' ]
         exclude:
           - php_version: '8.3'
             symfony_version: '8.1'
@@ -25,7 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Composer install
-        run: composer update --with doctrine/orm:"^${{matrix.orm_version}}"
+        run: composer update --with doctrine/orm:"^${{matrix.orm_version}}" --with webmozart/assert:"^${{matrix.assert_version}}"
       - name: Run tests
         run: vendor/bin/phpunit --coverage-cobertura=build/cobertura.xml
 # Code Quality is not enabled yet as it is not for free

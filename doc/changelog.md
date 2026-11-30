@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.7.2
+
+### Change
+* Allow webmozart/assert ^1.12 again, besides ^2.5, so the bundle can be installed next to Ibexa 4.x, which requires 1.x. The test matrix covers both.
+
 ## v1.7.1
 
 ### Change
