@@ -37,4 +37,20 @@ if (version_compare($version, '7.3', '<')) {
     ];
 }
 
+// webmozart/assert 1.x narrows isMap() to string keys and allString() to strings, so the checks that follow are redundant there
+if (version_compare(InstalledVersions::getVersion('webmozart/assert') ?? '0', '2.0', '<')) {
+    $config['parameters']['ignoreErrors'][] = [
+        'identifier' => 'staticMethod.alreadyNarrowedType',
+        'message' => '#Webmozart\\\\Assert\\\\Assert::string\\(\\) with string will always evaluate to true#',
+        'path' => __DIR__.'/src/Context/NestedMapTrait.php',
+        'count' => 1,
+    ];
+    $config['parameters']['ignoreErrors'][] = [
+        'identifier' => 'staticMethod.alreadyNarrowedType',
+        'message' => '#Webmozart\\\\Assert\\\\Assert::allValidArrayKey\\(\\) with iterable<string> will always evaluate to true#',
+        'path' => __DIR__.'/src/Context/TableNodeTrait.php',
+        'count' => 1,
+    ];
+}
+
 return $config;
