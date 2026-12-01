@@ -184,10 +184,27 @@ class LoggingContext implements Context
         return \is_array($value) ? array_map($this->normalizeContextValue(...), $value) : $value;
     }
 
-    /** @return array<string, LogEntry[]> */
+    /**
+     * The default log covers all channels. Entries without a channel (logged without monolog) match every log.
+     *
+     * @return array<string, LogEntry[]>
+     */
     protected function getAllEntriesByLog(string $log): array
     {
-        return TestLogger::getAllLogs();
+        $allLogs = TestLogger::getAllLogs();
+        if (self::DEFAULT_LOG === $log) {
+            return $allLogs;
+        }
+
+        $filtered = [];
+        foreach ($allLogs as $level => $entries) {
+            $entries = array_values(array_filter($entries, static fn (LogEntry $entry): bool => \in_array($entry->getChannel(), [null, $log], true)));
+            if ([] !== $entries) {
+                $filtered[$level] = $entries;
+            }
+        }
+
+        return $filtered;
     }
 
     protected function getLogsOutput(string $log = self::DEFAULT_LOG): string

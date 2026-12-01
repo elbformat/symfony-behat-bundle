@@ -9,10 +9,13 @@ use Elbformat\SymfonyBehatBundle\Context\CommandContext;
 use Elbformat\SymfonyBehatBundle\Context\DateContext;
 use Elbformat\SymfonyBehatBundle\Context\MailerContext;
 use Elbformat\SymfonyBehatBundle\Helper\PropertyTypeExtractor;
+use Elbformat\SymfonyBehatBundle\Logger\TestLogger;
+use Elbformat\SymfonyBehatBundle\Logger\TestLoggerHandler;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\DependencyInjection\Extension;
 
 /**
@@ -27,6 +30,16 @@ class ElbformatSymfonyBehatExtension extends Extension
     {
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yml');
+
+        /** @var array{replace_logger: bool} $config */
+        $config = $this->processConfiguration(new Configuration(), $configs);
+        $container->setParameter('elbformat_symfony_behat.replace_logger', $config['replace_logger']);
+
+        if (interface_exists('Monolog\\Handler\\HandlerInterface')) {
+            $testLoggerHandler = new Definition(TestLoggerHandler::class);
+            $testLoggerHandler->setArgument('$logger', new Reference(TestLogger::class));
+            $container->setDefinition(TestLoggerHandler::class, $testLoggerHandler);
+        }
 
         if (class_exists('Symfony\\Bundle\\FrameworkBundle\\Console\\Application')) {
             $commandContext = new Definition(CommandContext::class);

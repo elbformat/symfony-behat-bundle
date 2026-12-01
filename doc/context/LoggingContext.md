@@ -30,3 +30,21 @@ Prefix such values with `(string)` and escape their backslashes:
 ```gherkin
   | exception.class | (string) App\\notification\\SendFailed |
 ```
+
+### `Then the <log> log contains a(n) <level> entry <text>`
+Same as above, restricted to one monolog channel (see below). Entries logged without monolog match every channel.
+
+## Logging through monolog
+By default the bundle replaces the `logger` service with the TestLogger, so monolog's channels and processors are skipped.
+To assert what monolog actually logs, keep monolog and route its records into the TestLogger:
+```yaml
+when@test:
+    elbformat_symfony_behat:
+        replace_logger: false
+    monolog:
+        handlers:
+            behat_test_logger:
+                type: service
+                id: Elbformat\SymfonyBehatBundle\Logger\TestLoggerHandler
+```
+Entries from all channels the handler listens to become assertable; `the "<channel>" log ...` steps only look at that channel. Processor data (`extra`) is passed on as context key `extra`, e.g. `extra.request_id`. Debug and info records are skipped before processors run.

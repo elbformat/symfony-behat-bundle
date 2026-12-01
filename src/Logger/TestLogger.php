@@ -23,13 +23,19 @@ class TestLogger extends AbstractLogger
      */
     public function log($level, $message, array $context = []): void
     {
+        $this->logToChannel(null, $level, $message, $context);
+    }
+
+    /** @param mixed[] $context */
+    public function logToChannel(?string $channel, mixed $level, \Stringable|string $message, array $context = []): void
+    {
         if (!\is_string($level)) {
             $level = LogLevel::ERROR;
         }
         if (LogLevel::DEBUG === $level || LogLevel::INFO === $level) {
             return;
         }
-        self::$logs[$level][] = new LogEntry((string) $message, $context);
+        self::$logs[$level][] = new LogEntry((string) $message, $context, $channel);
     }
 
     /** @return LogEntry[] */

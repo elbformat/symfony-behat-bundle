@@ -6,7 +6,7 @@ on:
 
 jobs:
   unittests:
-    name: phpunit (sf-${{matrix.symfony_version}} php-${{matrix.php_version}} orm-${{matrix.orm_version}} assert-${{matrix.assert_version}})
+    name: phpunit (sf-${{matrix.symfony_version}} php-${{matrix.php_version}} orm-${{matrix.orm_version}} assert-${{matrix.assert_version}} monolog-${{matrix.monolog_version}})
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/${{ github.repository }}/php:${{matrix.php_version}}
@@ -18,6 +18,14 @@ jobs:
         orm_version: [ '2.0', '3.0' ]
         # Ibexa 4.x pins webmozart/assert 1.x
         assert_version: [ '1.12', '2.5' ]
+        # symfony/monolog-bridge 5.4 requires monolog 2
+        include:
+          - symfony_version: '5.4'
+            monolog_version: '2.0'
+          - symfony_version: '6.4'
+            monolog_version: '3.0'
+          - symfony_version: '7.4'
+            monolog_version: '3.0'
         exclude:
           - php_version: '8.3'
             symfony_version: '8.1'
@@ -27,7 +35,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Composer install
-        run: composer update --with doctrine/orm:"^${{matrix.orm_version}}" --with webmozart/assert:"^${{matrix.assert_version}}"
+        run: composer update --with doctrine/orm:"^${{matrix.orm_version}}" --with webmozart/assert:"^${{matrix.assert_version}}" --with monolog/monolog:"^${{matrix.monolog_version}}"
       - name: Run tests
         run: vendor/bin/phpunit --coverage-cobertura=build/cobertura.xml
 # Code Quality is not enabled yet as it is not for free

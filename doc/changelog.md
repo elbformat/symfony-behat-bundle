@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.9.0
+
+### Features
+* Config option `elbformat_symfony_behat.replace_logger` (default `true`, the previous behaviour). Set it to `false` to keep monolog, so channels and processors apply, and record through the new `TestLoggerHandler`. See [LoggingContext](context/LoggingContext.md).
+* LoggingContext: `the <channel> log ...` steps only check entries of that monolog channel. Entries logged without monolog still match every channel.
+
 ## v1.8.0
 
 ### Fixes
