@@ -12,7 +12,7 @@ class LogEntry
     protected array $context;
 
     /** @param mixed[] $context */
-    public function __construct(string $message, array $context)
+    public function __construct(string $message, array $context, protected ?string $channel = null)
     {
         $this->message = $message;
         $this->context = $context;
@@ -27,5 +27,10 @@ class LogEntry
     public function getContext(): array
     {
         return $this->context;
+    }
+
+    public function getChannel(): ?string
+    {
+        return $this->channel;
     }
 }

@@ -86,6 +86,24 @@ class LoggingContextTest extends TestCase
         yield ['lorem', '{"dolor":"sit"}'];
     }
 
+    public function testTheLogContainsAnEntryFiltersByChannel(): void
+    {
+        $logger = new TestLogger();
+        $logger->logToChannel('doctrine', 'error', 'This is an error');
+        $this->loggingContext->theLogContainsAnEntry('error', 'This is an error', 'doctrine', dumpLogs: false);
+        $this->loggingContext->theLogContainsAnEntry('error', 'This is an error', dumpLogs: false);
+        $this->expectException(\DomainException::class);
+        $this->loggingContext->theLogContainsAnEntry('error', 'This is an error', 'security', dumpLogs: false);
+    }
+
+    public function testTheLogContainsAnEntryWithoutChannelMatchesEveryLog(): void
+    {
+        $logger = new TestLogger();
+        $logger->log('error', 'This is an error');
+        $this->loggingContext->theLogContainsAnEntry('error', 'This is an error', 'security', dumpLogs: false);
+        $this->expectNotToPerformAssertions();
+    }
+
     public function testTheLogContainsAnEntryFailNoEntry(): void
     {
         $this->expectException(\DomainException::class);
@@ -275,6 +293,14 @@ class LoggingContextTest extends TestCase
         $logger = new TestLogger();
         $logger->log('warn', 'This is a warning');
         $this->loggingContext->theLogDoesNotContainLevelEntries('error');
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function testTheLogDoesNotContainLevelEntriesOfOtherChannel(): void
+    {
+        $logger = new TestLogger();
+        $logger->logToChannel('doctrine', 'error', 'This is an error');
+        $this->loggingContext->theLogDoesNotContainLevelEntries('error', 'security');
         $this->expectNotToPerformAssertions();
     }
 

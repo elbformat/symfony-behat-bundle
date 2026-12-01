@@ -17,6 +17,10 @@ class TestLoggerCompilerPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
+        if ($container->hasParameter('elbformat_symfony_behat.replace_logger')
+            && false === $container->getParameter('elbformat_symfony_behat.replace_logger')) {
+            return;
+        }
         $container->setAlias('logger', TestLogger::class);
     }
 }
