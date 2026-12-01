@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.8.0
+
+### Fixes
+* LoggingContext: Every row of the context table is checked. Before, the first matching row ended the check, so scenarios with a wrong later row passed. Such scenarios fail now.
+* LoggingContext: A table cell that is no valid JSON array fails the step with the differing path, instead of throwing a `JsonException`.
+
+### Features
+* LoggingContext: Table keys are paths into the context (`extra.request_id`, `items.0.name`), so nested arrays only need to contain the given paths, instead of matching as a whole.
+* LoggingContext: A logged exception can be checked via `exception.class`, `exception.message`, `exception.code` and `exception.previous`. Dates (ISO 8601) and enums (value or name) can be checked too.
+* LoggingContext: Typed values (`NULL`, `TRUE`, `(int) 1` in tables, non-string scalars in JSON/YAML) match now, strictly by type. Before, they never matched.
+* LoggingContext: Nested arrays in JSON/YAML step data only need to be contained in the context, like in the JsonContext, instead of matching as a whole. Top-level strings are still compared as string with regex support.
+* LoggingContext: When an entry with the message exists but its context differs, the error names the differing path.
+
 ## v1.7.2
 
 ### Change
